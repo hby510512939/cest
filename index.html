@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>AI Pause-to-Speak Coach | Speak with Confidence</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(145deg, #eef9f0 0%, #ffffff 100%);
+            min-height: 100vh;
+            color: #1f3b2c;
+            padding: 1.5rem;
+        }
+        .app-wrapper {
+            max-width: 1300px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(2px);
+            border-radius: 3rem;
+            box-shadow: 0 20px 40px rgba(100, 120, 100, 0.08);
+            overflow: hidden;
+            padding: 1rem;
+        }
+        .gentle-header {
+            text-align: center;
+            padding: 1rem 0.5rem 0.5rem;
+        }
+        .gentle-header h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #2b7a4b, #4c9f70);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            letter-spacing: -0.3px;
+        }
+        .gentle-header p {
+            color: #5c7c67;
+            font-size: 0.9rem;
+        }
+        .robot-icon {
+            font-size: 2.2rem;
+            vertical-align: middle;
+            color: #4c9f70;
+        }
+        .step-progress {
+            display: flex;
+            justify-content: center;
+            gap: 1.2rem;
+            margin: 1rem 0 2rem;
+            flex-wrap: wrap;
+        }
+        .step-dot {
+            background: #e2f0e6;
+            border-radius: 40px;
+            padding: 0.3rem 1rem;
+            font-size: 0.75rem;
+            font-weight: 500;
+            color: #3f7257;
+        }
+        .step-dot.active-step {
+            background: #c8e6d9;
+            color: #1c5a3b;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+            font-weight: 600;
+        }
+        .card-soft {
+            background: white;
+            border-radius: 2rem;
+            padding: 2rem;
+            margin-bottom: 1rem;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.02), 0 6px 6px rgba(0, 0, 0, 0.03);
+            border: 1px solid rgba(130, 180, 140, 0.3);
+            transition: all 0.2s;
+        }
+        button {
+            background: #cfeadb;
+            border: none;
+            padding: 0.9rem 1.6rem;
+            border-radius: 3rem;
+            font-weight: 600;
+            font-size: 1rem;
+            color: #1f543d;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+        }
+        button:hover {
+            background: #b8ddc9;
+            transform: translateY(-2px);
+        }
+        .btn-primary {
+            background: #4c9f70;
+            color: white;
+            box-shadow: 0 8px 18px rgba(76, 159, 112, 0.25);
+        }
+        .btn-primary:hover {
+            background: #3c8a5e;
+        }
+        .btn-outline {
+            background: transparent;
+            border: 1.5px solid #9fc7af;
+            color: #2a6b48;
+        }
+        .mode-toggle {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            background: #eef3ea;
+            padding: 0.5rem;
+            border-radius: 4rem;
+        }
+        .mode-btn {
+            flex: 1;
+            background: transparent;
+            border: none;
+            padding: 0.6rem 1rem;
+            border-radius: 3rem;
+            font-weight: 500;
+            color: #3f7257;
+            transition: 0.2s;
+        }
+        .mode-btn.active-mode {
+            background: #4c9f70;
+            color: white;
+            box-shadow: 0 4px 8px rgba(76,159,112,0.2);
+        }
+        input, textarea {
+            border-radius: 2rem;
+            border: 1px solid #cbe5d4;
+            padding: 0.8rem 1.2rem;
+            width: 100%;
+            font-family: 'Inter', sans-serif;
+            background: #fefef7;
+        }
+        .timer-circle {
+            width: 180px;
+            height: 180px;
+            margin: 0 auto 1rem;
+            background: #f1faf4;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.05);
+            border: 2px solid #b7dac8;
+        }
+        .timer-number {
+            font-size: 3.5rem;
+            font-weight: 700;
+            color: #2b7a4b;
+        }
+        .breathing-animation {
+            animation: gentlePulse 2s infinite ease-in-out;
+        }
+        @keyframes gentlePulse {
+            0% { transform: scale(1); opacity: 0.8; box-shadow: 0 0 0 0 #b1dfc4;}
+            50% { transform: scale(1.02); opacity: 1; box-shadow: 0 0 0 12px rgba(79, 170, 116, 0.1);}
+            100% { transform: scale(1); opacity: 0.8;}
+        }
+        .starters-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 0.8rem;
+            margin: 1rem 0;
+        }
+        .starter-card, .full-sentence-card {
+            background: #f8fef9;
+            border-radius: 1.5rem;
+            padding: 0.9rem;
+            cursor: pointer;
+            transition: 0.1s;
+            border: 1px solid #dbeede;
+            font-size: 0.9rem;
+        }
+        .starter-card:hover, .full-sentence-card:hover {
+            background: #eef7e9;
+            transform: translateY(-3px);
+        }
+        .vocab-chip {
+            display: inline-block;
+            background: #eef3ea;
+            padding: 0.5rem 1rem;
+            border-radius: 2rem;
+            margin: 0.3rem;
+            cursor: pointer;
+            transition: 0.1s;
+            font-size: 0.85rem;
+        }
+        .vocab-chip:hover {
+            background: #cde2d4;
+            transform: scale(1.02);
+        }
+        .feedback-msg {
+            background: #e1f3e8;
+            padding: 0.75rem;
+            border-radius: 1.5rem;
+            font-size: 0.85rem;
+            margin-top: 1rem;
+            text-align: center;
+        }
+        .selected-area {
+            background: #fdfbf4;
+            border-radius: 1.2rem;
+            padding: 0.8rem;
+            margin-top: 1rem;
+            border-left: 5px solid #77b28c;
+        }
+        .flex-between {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 1rem;
+        }
+        .teacher-collapse {
+            background: #eff6ef;
+            border-radius: 1.8rem;
+            margin-top: 1rem;
+            padding: 0.8rem 1.2rem;
+        }
+        .inline-icon {
+            margin-right: 8px;
+        }
+        footer {
+            text-align: center;
+            font-size: 0.7rem;
+            margin-top: 2rem;
+            color: #8aaa98;
+        }
+        .page-view { display: none; }
+        .active-page { display: block; animation: fadeSlide 0.3s ease; }
+        @keyframes fadeSlide { from { opacity: 0; transform: translateY(8px);} to { opacity: 1; transform: translateY(0);} }
+        .mt-2 { margin-top: 0.5rem; }
+        .mt-3 { margin-top: 1rem; }
+        .small { font-size: 0.75rem; }
+        .topic-badge {
+            background: #e3f0e8;
+            border-radius: 2rem;
+            padding: 0.4rem 1rem;
+            font-weight: 500;
+            display: inline-block;
+        }
+        .level-badge {
+            font-size: 0.7rem;
+            background: #d9e8df;
+            border-radius: 30px;
+            padding: 0.2rem 0.7rem;
+            margin-left: 0.5rem;
+            vertical-align: middle;
+        }
+        .example-hint {
+            font-size: 0.75rem;
+            color: #5c8b6f;
+            margin-top: 0.3rem;
+            font-style: italic;
+        }
+        .vocab-example-area {
+            background: #f4faf5;
+            border-radius: 1rem;
+            padding: 0.8rem;
+            margin-top: 0.8rem;
+            border: 1px dashed #bdd8c6;
+        }
+        @media (max-width: 640px) {
+            .app-wrapper { padding: 0.8rem; }
+            .card-soft { padding: 1.2rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="app-wrapper" id="appRoot">
+    <div class="gentle-header">
+        <h1><i class="fas fa-robot robot-icon"></i> AI Pause-to-Speak Coach</h1>
+        <p>support before speaking · build confidence · your voice matters</p>
+    </div>
+
+    <div class="step-progress" id="stepIndicator">
+        <span class="step-dot" data-step="home">🏠 Prepare</span>
+        <span class="step-dot" data-step="pause">🧘 Pause & Think</span>
+        <span class="step-dot" data-step="sentence">📝 Sentence + Vocab</span>
+        <span class="step-dot" data-step="encourage">✨ Encouragement</span>
+        <span class="step-dot" data-step="ready">🎤 Ready to Speak</span>
+    </div>
+
+    <!-- HOME PAGE -->
+    <div id="homePage" class="page-view active-page">
+        <div class="card-soft">
+            <h2><i class="fas fa-leaf inline-icon"></i> Hello, brave speaker!</h2>
+            <p class="mt-2" style="margin: 0.5rem 0 1rem;">Take your time. There is no perfect answer. Let's prepare your voice for today's discussion.</p>
+            <div class="teacher-collapse" id="teacherPanelToggle" style="cursor: pointer;">
+                <i class="fas fa-chalkboard-user"></i> <strong>👩‍🏫 Teacher Tools (optional)</strong> <span style="font-size:0.7rem;">click to expand</span>
+            </div>
+            <div id="teacherPanelContent" style="display: none; margin-top: 1rem;">
+                <label>📌 Set Discussion Topic (Teacher)</label>
+                <input type="text" id="teacherTopicInput" class="no-error" placeholder="e.g., What are the benefits of learning a second language?" value="Do you think school uniforms should be optional?">
+                <button id="updateTopicBtn" class="btn-outline" style="margin-top: 8px; width: auto;"><i class="fas fa-sync-alt"></i> Update Topic</button>
+                <p class="small" style="font-size: 0.7rem; margin-top: 6px;">Vocabulary & prompts will adapt to topic theme.</p>
+            </div>
+            <div style="margin: 1.5rem 0 1rem;">
+                <label>💬 Today's discussion question</label>
+                <div class="topic-badge" id="displayTopicText">Do you think school uniforms should be optional?</div>
+                <p class="small" style="margin-top: 8px;"><i class="fas fa-lightbulb"></i> You can edit the topic above (teacher panel).</p>
+            </div>
+            <div style="text-align: center; margin: 2rem 0 1rem;">
+                <button id="startSupportBtn" class="btn-primary" style="font-size: 1.2rem; padding: 1rem 2rem;"><i class="fas fa-play"></i> Start Support</button>
+            </div>
+            <div class="feedback-msg"><i class="fas fa-heart" style="color:#77b28c;"></i> Remember: every voice adds something unique. Mistakes are part of learning.</div>
+        </div>
+    </div>
+
+    <!-- PAUSE PAGE -->
+    <div id="pausePage" class="page-view">
+        <div class="card-soft" style="text-align: center;">
+            <h3><i class="fas fa-hourglass-half"></i> Pause-to-Think</h3>
+            <div class="topic-badge" style="margin: 0.5rem auto;" id="pauseTopic"></div>
+            <p class="mt-3"><i class="fas fa-cloud"></i> Let's take a short pause. Think in your own time.</p>
+            <div class="timer-circle breathing-animation" id="timerCircle">
+                <div class="timer-number" id="countdownDisplay">20</div>
+                <div style="font-size: 0.8rem;">seconds</div>
+            </div>
+            <p><i class="fas fa-feather-alt"></i> It's okay to take time. Good ideas need a little space.</p>
+            <div class="flex-between" style="justify-content: center; gap: 1rem; margin-top: 1.5rem;">
+                <button id="skipPauseBtn" class="btn-outline"><i class="fas fa-forward"></i> Skip pause</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- SENTENCE + VOCAB PAGE (Dual Mode) -->
+    <div id="sentencePage" class="page-view">
+        <div class="card-soft">
+            <div class="flex-between">
+                <h3><i class="fas fa-comment-dots"></i> Build Your Answer</h3>
+                <span class="topic-badge" id="sentenceTopic"></span>
+            </div>
+            <!-- MODE TOGGLE -->
+            <div class="mode-toggle" id="modeToggle">
+                <button id="hintModeBtn" class="mode-btn active-mode">💡 Hints (Starters + Words)</button>
+                <button id="fullModeBtn" class="mode-btn">📖 Full Sentences (Extra Support)</button>
+            </div>
+            <p id="modeDescription" style="font-size:0.85rem; margin-bottom:0.5rem;">✨ For confident students: combine starters + vocabulary. For extra support: pick a full sentence by level.</p>
+            
+            <!-- Hint Mode Content (For intermediate/advanced students) -->
+            <div id="hintModeContent" style="display: block;">
+                <div class="starters-grid" id="startersGrid"></div>
+                <div><strong><i class="fas fa-book-open"></i> Vocabulary Support</strong></div>
+                <div id="vocabularyList" style="margin: 0.5rem 0 0.5rem;"></div>
+                <!-- Example area showing how to combine -->
+                <div class="vocab-example-area" id="vocabExampleArea">
+                    <i class="fas fa-lightbulb"></i> <strong>💡 How to build your sentence:</strong><br>
+                    Choose a sentence starter + add your idea + use a vocabulary word.<br>
+                    <span id="dynamicExampleText">Example: "In my opinion, school uniforms should be optional because they allow students to express their individuality."</span>
+                </div>
+            </div>
+            
+            <!-- Full Sentence Mode Content (Leveled: Easy, Medium, Advanced) -->
+            <div id="fullModeContent" style="display: none;">
+                <div id="leveledSentencesContainer"></div>
+                <div class="feedback-msg" style="margin-top: 0.5rem;"><i class="fas fa-hand-holding-heart"></i> Choose a full sentence that feels right for you. Click to use it directly.</div>
+            </div>
+            
+            <div id="selectedPreview" class="selected-area">
+                <i class="fas fa-pen-fancy"></i> <strong>Your speaking draft:</strong> <span id="draftPreview">(click a starter, word, or full sentence)</span>
+            </div>
+            <div class="flex-between" style="margin-top: 1.5rem;">
+                <button id="backToHomeFromSentence" class="btn-outline"><i class="fas fa-home"></i> Home</button>
+                <button id="nextToEncourageBtn" class="btn-primary"><i class="fas fa-arrow-right"></i> Next: Encouragement</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ENCOURAGEMENT PAGE -->
+    <div id="encouragePage" class="page-view">
+        <div class="card-soft" style="text-align: center;">
+            <i class="fas fa-star" style="font-size: 3rem; color: #f5b042;"></i>
+            <h2>Great Job!</h2>
+            <p>You took a brave step! Every time you share, you are growing your confidence.</p>
+            <p>It's okay to make mistakes. <strong>Your voice matters.</strong></p>
+            <div style="margin: 1.8rem 0;">
+                <p>How do you feel now?</p>
+                <div id="emotionBtns" style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
+                    <button class="emotion-btn" data-emotion="confident"><i class="fas fa-smile"></i> More Confident</button>
+                    <button class="emotion-btn" data-emotion="better"><i class="fas fa-face-smile"></i> A Little Better</button>
+                    <button class="emotion-btn" data-emotion="practice"><i class="fas fa-heart"></i> Need More Practice</button>
+                </div>
+                <div id="emotionFeedback" style="margin-top: 1rem; font-style: italic;"></div>
+            </div>
+            <button id="continueToReadyBtn" class="btn-primary" style="display: none;">Continue to Speak →</button>
+            <div><button id="backHomeFromEncourage" class="btn-outline" style="margin-top: 1rem;">Back to Home</button></div>
+        </div>
+    </div>
+
+    <!-- READY PAGE -->
+    <div id="readyPage" class="page-view">
+        <div class="card-soft" style="text-align: center;">
+            <i class="fas fa-hand-peace" style="font-size: 3rem; color: #4c9f70;"></i>
+            <h2>You're ready!</h2>
+            <p>Take a deep breath and share your ideas with confidence.</p>
+            <div style="margin: 2rem 0;">
+                <button id="letsSpeakBtn" class="btn-primary" style="padding: 0.8rem 2rem;"><i class="fas fa-microphone-alt"></i> Let's Speak!</button>
+            </div>
+            <div class="flex-between" style="justify-content: center; gap: 1rem;">
+                <button id="tryAnotherTopicBtn" class="btn-outline"><i class="fas fa-sync-alt"></i> Try Another Topic</button>
+                <button id="backHomeFromReady" class="btn-outline"><i class="fas fa-home"></i> Back to Home</button>
+            </div>
+        </div>
+    </div>
+    <footer>🌱 AI Pause-to-Speak Coach — support before speaking, never judgment. Designed for inclusive classrooms.</footer>
+</div>
+
+<script>
+    (function() {
+        // STATE
+        let currentTopic = "Do you think school uniforms should be optional?";
+        let countdownInterval = null;
+        let selectedSentence = "";
+        let selectedVocabulary = [];
+        let timerActive = false;
+        let supportMode = "hint"; // "hint" or "full"
+
+        // Helper: get vocabulary based on topic
+        function getVocabularyForTopic(topic) {
+            const lowerTopic = topic.toLowerCase();
+            if (lowerTopic.includes("uniform") || lowerTopic.includes("uniforms")) {
+                return ["optional", "express individuality", "school identity", "comfortable", "dress code", "personal choice", "practical"];
+            } else if (lowerTopic.includes("online learning") || lowerTopic.includes("e-learning") || lowerTopic.includes("digital")) {
+                return ["flexible", "convenient", "self-paced", "digital tools", "time management", "distractions", "interactive"];
+            } else if (lowerTopic.includes("homework") || lowerTopic.includes("assignments")) {
+                return ["manageable", "practice", "reinforce learning", "deadline", "independent work", "support", "challenging"];
+            } else if (lowerTopic.includes("second language") || lowerTopic.includes("english") || lowerTopic.includes("language")) {
+                return ["communication", "opportunities", "cultural understanding", "confidence", "global connection", "challenging", "rewarding"];
+            } else {
+                return ["important", "interesting", "helpful", "good idea", "beneficial", "creative", "thoughtful", "meaningful"];
+            }
+        }
+
+        // Sentence starters for Hint Mode
+        function getSentenceStarters() {
+            return {
+                opinion: ["In my opinion,...", "I think that...", "From my perspective,..."],
+                reason: ["One reason is that...", "This is because...", "The main reason why I believe this is..."],
+                example: ["For example,...", "For instance,...", "To illustrate,..."],
+                conclusion: ["So, I believe that...", "That is why I think...", "Therefore, I would say..."]
+            };
+        }
+
+        // Generate example sentence based on current topic and selected vocabulary (dynamic)
+        function getExampleFullSentence(vocabWord = "") {
+            const lowerTopic = currentTopic.toLowerCase();
+            if (lowerTopic.includes("uniform")) {
+                if (vocabWord.includes("express individuality")) {
+                    return "In my opinion, school uniforms should be optional because they allow students to express their individuality.";
+                } else if (vocabWord.includes("optional")) {
+                    return "I think school uniforms should be optional so students feel more comfortable.";
+                } else if (vocabWord.includes("personal choice")) {
+                    return "Personal choice in clothing helps students feel more confident at school.";
+                } else {
+                    return "In my opinion, school uniforms should be optional because they allow students to express their individuality.";
+                }
+            } else if (lowerTopic.includes("online learning")) {
+                return "Online learning is flexible and convenient because I can study at my own pace.";
+            } else {
+                return "I believe this is an important topic because it affects our daily learning experience.";
+            }
+        }
+
+        // Leveled full sentences for Full Sentence Mode (extra support)
+        function getLeveledFullSentences(topic) {
+            const lower = topic.toLowerCase();
+            if (lower.includes("uniform") || lower.includes("uniforms")) {
+                return {
+                    easy: [
+                        "I think school uniforms should be optional.",
+                        "Students should be able to choose their own clothes.",
+                        "School uniforms are not always comfortable."
+                    ],
+                    medium: [
+                        "In my opinion, school uniforms should be optional because everyone has different styles.",
+                        "Students can express their individuality when they choose their own clothes.",
+                        "A personal choice can make students feel more confident at school."
+                    ],
+                    advanced: [
+                        "I believe school uniforms should be optional because personal choice can increase students' confidence and self-expression.",
+                        "While uniforms promote equality, giving students freedom to dress encourages creativity and responsibility.",
+                        "Allowing optional uniforms respects diverse backgrounds and helps create a more inclusive school environment."
+                    ]
+                };
+            } else if (lower.includes("online learning")) {
+                return {
+                    easy: ["Online learning is flexible.", "I can study at home.", "It saves travel time."],
+                    medium: ["Online learning allows me to learn at my own pace.", "It is convenient because I can review lessons anytime.", "However, I need good time management."],
+                    advanced: ["Online learning offers flexibility and accessibility, but it also requires self-discipline.", "Blending online and face-to-face learning could provide the best of both worlds."]
+                };
+            } else {
+                return {
+                    easy: ["This topic is interesting.", "I have some ideas about it.", "I want to share my opinion."],
+                    medium: ["I think this topic is important because it affects students.", "One reason is that everyone sees things differently."],
+                    advanced: ["After preparing with this coach, I feel more confident to express my thoughts on this matter."]
+                };
+            }
+        }
+
+        // Update example text based on selected vocabulary
+        function updateExampleText() {
+            const exampleSpan = document.getElementById("dynamicExampleText");
+            if (exampleSpan && supportMode === "hint") {
+                if (selectedVocabulary.length > 0) {
+                    const lastVocab = selectedVocabulary[selectedVocabulary.length - 1];
+                    exampleSpan.innerHTML = `✨ Example using "<strong>${lastVocab}</strong>": "${getExampleFullSentence(lastVocab)}"`;
+                } else {
+                    exampleSpan.innerHTML = `Example: "In my opinion, school uniforms should be optional because they allow students to express their individuality."`;
+                }
+            }
+        }
+
+        // RENDER HINT MODE (Starters + Vocabulary)
+        function renderHintMode() {
+            const starters = getSentenceStarters();
+            const container = document.getElementById("startersGrid");
+            if (!container) return;
+            let html = `<div><strong>💡 Opinion</strong><div>`;
+            starters.opinion.forEach(s => { html += `<div class="starter-card" data-starter="${s.replace(/"/g, '&quot;')}">${s}</div>`; });
+            html += `</div><div><strong>🤔 Reason</strong><div>`;
+            starters.reason.forEach(s => { html += `<div class="starter-card" data-starter="${s.replace(/"/g, '&quot;')}">${s}</div>`; });
+            html += `</div><div><strong>📘 Example</strong><div>`;
+            starters.example.forEach(s => { html += `<div class="starter-card" data-starter="${s.replace(/"/g, '&quot;')}">${s}</div>`; });
+            html += `</div><div><strong>🔚 Conclusion</strong><div>`;
+            starters.conclusion.forEach(s => { html += `<div class="starter-card" data-starter="${s.replace(/"/g, '&quot;')}">${s}</div>`; });
+            html += `</div>`;
+            container.innerHTML = html;
+
+            document.querySelectorAll(".starter-card").forEach(card => {
+                card.addEventListener("click", () => {
+                    const starterText = card.getAttribute("data-starter");
+                    selectedSentence = starterText;
+                    updateDraftPreview();
+                    showTemporaryMessage("✅ Added starter: " + starterText);
+                });
+            });
+
+            const vocabArray = getVocabularyForTopic(currentTopic);
+            const vocabContainer = document.getElementById("vocabularyList");
+            if (vocabContainer) {
+                vocabContainer.innerHTML = vocabArray.map(word => `<span class="vocab-chip" data-word="${word}">${word}</span>`).join(' ');
+                document.querySelectorAll(".vocab-chip").forEach(chip => {
+                    chip.addEventListener("click", () => {
+                        const word = chip.getAttribute("data-word");
+                        if (!selectedVocabulary.includes(word)) {
+                            selectedVocabulary.push(word);
+                            showTemporaryMessage(`📖 "${word}" added to your draft`);
+                            updateExampleText();
+                        } else {
+                            selectedVocabulary = selectedVocabulary.filter(w => w !== word);
+                            showTemporaryMessage(`Removed "${word}"`);
+                            updateExampleText();
+                        }
+                        updateDraftPreview();
+                    });
+                });
+            }
+            updateDraftPreview();
+            updateExampleText();
+        }
+
+        // RENDER FULL SENTENCE MODE (Leveled support)
+        function renderFullMode() {
+            const sentencesByLevel = getLeveledFullSentences(currentTopic);
+            const container = document.getElementById("leveledSentencesContainer");
+            if (!container) return;
+            
+            let html = `
+                <div style="margin-bottom:1rem;">
+                    <div><span class="level-badge" style="background:#d4e6da;">⭐ Easy Level</span> <span style="font-size:0.7rem;">(short & simple)</span></div>
+                    <div class="starters-grid" id="easySentences"></div>
+                </div>
+                <div style="margin-bottom:1rem;">
+                    <div><span class="level-badge" style="background:#c9e0d1;">⭐⭐ Medium Level</span> <span style="font-size:0.7rem;">(add reasons)</span></div>
+                    <div class="starters-grid" id="mediumSentences"></div>
+                </div>
+                <div style="margin-bottom:1rem;">
+                    <div><span class="level-badge" style="background:#bdd8c6;">⭐⭐⭐ Advanced Level</span> <span style="font-size:0.7rem;">(more detailed)</span></div>
+                    <div class="starters-grid" id="advancedSentences"></div>
+                </div>
+            `;
+            container.innerHTML = html;
+            
+            const easyContainer = document.getElementById("easySentences");
+            const mediumContainer = document.getElementById("mediumSentences");
+            const advancedContainer = document.getElementById("advancedSentences");
+            
+            sentencesByLevel.easy.forEach(s => {
+                easyContainer.innerHTML += `<div class="full-sentence-card" data-fullsentence="${s.replace(/"/g, '&quot;')}">📌 ${s}</div>`;
+            });
+            sentencesByLevel.medium.forEach(s => {
+                mediumContainer.innerHTML += `<div class="full-sentence-card" data-fullsentence="${s.replace(/"/g, '&quot;')}">📌 ${s}</div>`;
+            });
+            sentencesByLevel.advanced.forEach(s => {
+                advancedContainer.innerHTML += `<div class="full-sentence-card" data-fullsentence="${s.replace(/"/g, '&quot;')}">📌 ${s}</div>`;
+            });
+            
+            document.querySelectorAll(".full-sentence-card").forEach(card => {
+                card.addEventListener("click", () => {
+                    const fullText = card.getAttribute("data-fullsentence");
+                    selectedSentence = fullText;
+                    selectedVocabulary = [];
+                    updateDraftPreview();
+                    showTemporaryMessage("✅ Full sentence added to your draft!");
+                });
+            });
+            updateDraftPreview();
+        }
+
+        function renderByMode() {
+            const hintDiv = document.getElementById("hintModeContent");
+            const fullDiv = document.getElementById("fullModeContent");
+            const modeDesc = document.getElementById("modeDescription");
+            if (supportMode === "hint") {
+                hintDiv.style.display = "block";
+                fullDiv.style.display = "none";
+                modeDesc.innerText = "✨ For confident students: choose sentence starters + vocabulary words. Combine them to build your own sentence.";
+                renderHintMode();
+            } else {
+                hintDiv.style.display = "none";
+                fullDiv.style.display = "block";
+                modeDesc.innerText = "📖 For extra support: choose a full sentence by level (Easy, Medium, Advanced). Click to use it directly.";
+                renderFullMode();
+            }
+        }
+
+        function updateDraftPreview() {
+            let draft = "";
+            if (selectedSentence) draft += `📌 ${selectedSentence} `;
+            if (selectedVocabulary.length > 0 && supportMode === "hint") {
+                draft += `\n\n📝 Building a complete idea: ${selectedSentence} `;
+                if (selectedSentence.includes("...")) {
+                    draft += `[example: ${getExampleFullSentence(selectedVocabulary[0])}]`;
+                } else {
+                    draft += ` + [${selectedVocabulary.join(", ")}]`;
+                }
+            }
+            if (draft === "") draft = "(click a starter, vocabulary word, or full sentence to prepare)";
+            const draftSpan = document.getElementById("draftPreview");
+            if (draftSpan) draftSpan.innerText = draft;
+        }
+
+        let messageTimeout;
+        function showTemporaryMessage(msg) {
+            const previewDiv = document.getElementById("selectedPreview");
+            if (!previewDiv) return;
+            const tempMsgDiv = document.createElement("div");
+            tempMsgDiv.className = "feedback-msg";
+            tempMsgDiv.innerText = msg;
+            previewDiv.appendChild(tempMsgDiv);
+            if (messageTimeout) clearTimeout(messageTimeout);
+            messageTimeout = setTimeout(() => {
+                if (tempMsgDiv && tempMsgDiv.remove) tempMsgDiv.remove();
+            }, 1800);
+        }
+
+        function updateTopicUI() {
+            const displayTopic = document.getElementById("displayTopicText");
+            const pauseTopic = document.getElementById("pauseTopic");
+            const sentenceTopic = document.getElementById("sentenceTopic");
+            if (displayTopic) displayTopic.innerText = currentTopic;
+            if (pauseTopic) pauseTopic.innerText = currentTopic;
+            if (sentenceTopic) sentenceTopic.innerText = currentTopic;
+            if (document.getElementById("sentencePage") && document.getElementById("sentencePage").classList.contains("active-page")) {
+                renderByMode();
+            }
+        }
+
+        // Page management
+        const pages = ["homePage", "pausePage", "sentencePage", "encouragePage", "readyPage"];
+        function showPage(pageId) {
+            pages.forEach(p => {
+                const el = document.getElementById(p);
+                if (el) el.classList.remove("active-page");
+            });
+            const targetPage = document.getElementById(pageId);
+            if (targetPage) targetPage.classList.add("active-page");
+
+            const stepMap = { homePage: "home", pausePage: "pause", sentencePage: "sentence", encouragePage: "encourage", readyPage: "ready" };
+            const activeStep = stepMap[pageId];
+            document.querySelectorAll(".step-dot").forEach(dot => {
+                dot.classList.remove("active-step");
+                if (dot.getAttribute("data-step") === activeStep) dot.classList.add("active-step");
+            });
+
+            if (pageId === "sentencePage") renderByMode();
+            if (pageId === "pausePage") startCountdown();
+            if (pageId === "encouragePage") {
+                const continueBtn = document.getElementById("continueToReadyBtn");
+                const emotionDiv = document.getElementById("emotionBtns");
+                const feedbackDiv = document.getElementById("emotionFeedback");
+                if (continueBtn) continueBtn.style.display = "none";
+                if (emotionDiv) emotionDiv.style.display = "flex";
+                if (feedbackDiv) feedbackDiv.innerHTML = "";
+            }
+        }
+
+        function stopCountdown() {
+            if (countdownInterval) {
+                clearInterval(countdownInterval);
+                countdownInterval = null;
+            }
+            timerActive = false;
+        }
+
+        function startCountdown() {
+            stopCountdown();
+            let secondsLeft = 20;
+            const displayDiv = document.getElementById("countdownDisplay");
+            if (displayDiv) displayDiv.innerText = secondsLeft;
+            timerActive = true;
+            countdownInterval = setInterval(() => {
+                if (!timerActive) return;
+                if (secondsLeft <= 1) {
+                    clearInterval(countdownInterval);
+                    countdownInterval = null;
+                    if (timerActive) showPage("sentencePage");
+                } else {
+                    secondsLeft--;
+                    if (displayDiv) displayDiv.innerText = secondsLeft;
+                }
+            }, 1000);
+        }
+
+        function resetDraft() {
+            selectedSentence = "";
+            selectedVocabulary = [];
+            updateDraftPreview();
+            updateExampleText();
+        }
+
+        function safeAddListener(id, event, handler) {
+            const el = document.getElementById(id);
+            if (el) el.addEventListener(event, handler);
+        }
+
+        // Mode switching
+        const hintBtn = document.getElementById("hintModeBtn");
+        const fullBtn = document.getElementById("fullModeBtn");
+        function setMode(mode) {
+            supportMode = mode;
+            if (mode === "hint") {
+                hintBtn.classList.add("active-mode");
+                fullBtn.classList.remove("active-mode");
+            } else {
+                fullBtn.classList.add("active-mode");
+                hintBtn.classList.remove("active-mode");
+            }
+            resetDraft();
+            renderByMode();
+        }
+        if (hintBtn && fullBtn) {
+            hintBtn.addEventListener("click", () => setMode("hint"));
+            fullBtn.addEventListener("click", () => setMode("full"));
+        }
+
+        // Button bindings
+        safeAddListener("startSupportBtn", "click", () => { resetDraft(); showPage("pausePage"); });
+        safeAddListener("skipPauseBtn", "click", () => { stopCountdown(); showPage("sentencePage"); });
+        safeAddListener("nextToEncourageBtn", "click", () => showPage("encouragePage"));
+        safeAddListener("continueToReadyBtn", "click", () => showPage("readyPage"));
+        safeAddListener("backToHomeFromSentence", "click", () => { stopCountdown(); showPage("homePage"); });
+        safeAddListener("backHomeFromEncourage", "click", () => showPage("homePage"));
+        safeAddListener("backHomeFromReady", "click", () => showPage("homePage"));
+        safeAddListener("tryAnotherTopicBtn", "click", () => showPage("homePage"));
+        safeAddListener("letsSpeakBtn", "click", () => alert("🎤 Great! You are sharing your idea with the class. Your voice matters!"));
+
+        // Emotion buttons
+        const emotionContainer = document.getElementById("emotionBtns");
+        if (emotionContainer) {
+            emotionContainer.querySelectorAll(".emotion-btn").forEach(btn => {
+                btn.addEventListener("click", () => {
+                    const emotion = btn.getAttribute("data-emotion");
+                    let feedbackMsg = "";
+                    if (emotion === "confident") feedbackMsg = "✨ Amazing! That confidence will shine when you speak.";
+                    else if (emotion === "better") feedbackMsg = "🌿 That's wonderful — every small step builds growth.";
+                    else feedbackMsg = "💪 That's totally okay! Practice makes progress, you're on the right track.";
+                    const feedbackDiv = document.getElementById("emotionFeedback");
+                    if (feedbackDiv) feedbackDiv.innerHTML = `<i class="fas fa-heart"></i> ${feedbackMsg}`;
+                    const btnsDiv = document.getElementById("emotionBtns");
+                    const continueBtn = document.getElementById("continueToReadyBtn");
+                    if (btnsDiv) btnsDiv.style.display = "none";
+                    if (continueBtn) continueBtn.style.display = "inline-block";
+                });
+            });
+        }
+
+        // Teacher panel
+        const teacherToggle = document.getElementById("teacherPanelToggle");
+        const teacherPanel = document.getElementById("teacherPanelContent");
+        if (teacherToggle && teacherPanel) {
+            teacherToggle.addEventListener("click", () => {
+                teacherPanel.style.display = teacherPanel.style.display === "none" ? "block" : "none";
+            });
+        }
+        safeAddListener("updateTopicBtn", "click", () => {
+            const topicInput = document.getElementById("teacherTopicInput");
+            if (topicInput && topicInput.value.trim() !== "") {
+                currentTopic = topicInput.value.trim();
+                updateTopicUI();
+                resetDraft();
+                renderByMode();
+                showTemporaryMessage("Topic updated! Support content refreshed.");
+            }
+        });
+
+        // Initialize
+        const initialTopicInput = document.getElementById("teacherTopicInput");
+        if (initialTopicInput) initialTopicInput.value = currentTopic;
+        updateTopicUI();
+        showPage("homePage");
+    })();
+</script>
+</body>
+</html>
